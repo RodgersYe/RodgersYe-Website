@@ -1,0 +1,75 @@
+---
+title: "Post 10: Predicting House Prices by Machine Learning"
+date: 2026-December-07 
+image: "BlogPost010Cover.png"
+categories: 
+  - Applied Machine Learning
+  - Real Estate Economics
+  - Predictive Analytics
+---
+
+# Predicting House Prices in Philadelphia's University City Using Machine Learning
+
+Predicting the price of a house is not an easy task. Even two houses with similar sizes and building styles can sell for very different prices because of their locations and market conditions. This raises an interesting question: can machine learning use historical housing transactions to predict future house prices? To explore this question, I focus on University City in Philadelphia and compare two popular machine learning algorithms, Random Forest and Gradient Boosting, with a simple historical price benchmark.
+
+## A Changing Housing Market
+
+For this project, I collected three publicly available datasets from the City of Philadelphia through public APIs: real estate transaction records from the Department of Records (DOR), property characteristics from the Office of Property Assessment (OPA), and geographic boundaries from the Business Improvement Districts dataset.
+
+I combined the transaction records with property characteristics using property identification numbers and selected properties within the official University City District boundary. To make the properties more comparable, I focused on single-family houses, including row houses. I excluded condominiums, transactions involving multiple properties, transfers below $10,000, and records with invalid property characteristics, inconsistent recording dates, or potential duplicates. After cleaning the data, I obtained 3,547 housing transactions between 2000 and 2025.
+
+![](01_price_trend.png){width="95%"}
+
+As Figure 1 shows, the median sale price increased from approximately $90,000 in 2000 to $473,000 in 2025. Although prices fluctuated over time, housing transactions generally became more expensive in nominal dollars. This creates an interesting prediction problem: a model that learns from earlier transactions may struggle when housing prices reach higher levels in later years.
+
+To examine this problem, I used transactions from 2000 to 2020 for training and those from 2021 to 2025 for testing. I also excluded nine training-period transactions that had not been officially recorded by the end of 2020. This left 2,961 training observations and 577 testing observations.
+
+## Learning from Historical Transactions
+
+Before introducing machine learning, I established a simple benchmark that predicts every house price using the median sale price of the training sample, which is $245,000.
+
+Unlike this benchmark, Random Forest and Gradient Boosting use information about individual properties. Random Forest averages predictions from multiple decision trees, while Gradient Boosting builds trees sequentially to improve earlier predictions. Both models use seven predictors: sale year, property type, land area, living area, property age, longitude, and latitude.
+
+To find suitable hyperparameters without using the test data, I applied expanding-window cross-validation. The three validation periods were 2012–2014, 2015–2017, and 2018–2020. Each training window used only earlier transactions that had been recorded by its training cutoff.
+
+I compared six Random Forest and twelve Gradient Boosting parameter combinations based on their average validation mean absolute error (MAE). The selected Random Forest uses 500 trees, seven candidate predictors per split, and a minimum node size of five. Gradient Boosting uses 1,000 trees, a tree depth of two, and a learning rate of 0.10. After selecting these parameters, I trained both models using the complete training sample.
+
+## How Well Can Machine Learning Predict House Prices?
+
+![](02_model_comparison.png){width="95%"}
+
+The results show that both machine learning models substantially outperform the historical benchmark. I measure prediction performance using MAE, root mean squared error (RMSE), and R-squared. MAE measures the average absolute prediction error, RMSE gives greater weight to large errors, and R-squared compares squared prediction errors with a test-sample mean reference.
+
+The benchmark has an MAE of $264,682, compared with $131,596 for Random Forest and $124,652 for Gradient Boosting. Gradient Boosting reduces MAE by 52.9% relative to the benchmark. It also achieves the lowest RMSE of $156,954 and the highest R-squared of 0.55.
+
+Gradient Boosting performs best in cross-validation and in every year of the independent testing period. These results show that machine learning provides a clear improvement over simply relying on historical median prices.
+
+![](04_feature_importance.png){width="95%"}
+
+To better understand the models, I randomly shuffled each predictor in the test data 20 times and measured the average increase in MAE without retraining. If shuffling a feature increases prediction errors, the model depends on the information provided by that feature.
+
+Living area is the most important predictor for Random Forest, while latitude is the most important for Gradient Boosting. Both models rely heavily on housing size and geographic location. Even within a relatively small area such as University City, location provides valuable information for predicting housing prices. However, these results describe predictive relationships rather than causal effects.
+
+## The Challenge of Predicting a Changing Market
+
+![](06_prediction_bias.png){width="95%"}
+
+Despite their improvements over the benchmark, both machine learning models face an important limitation.
+
+As Figure 4 shows, all three models underestimate housing prices on average. Even Gradient Boosting underpredicts sale prices by approximately $57,902.
+
+One possible explanation is the limited ability of tree-based models to extrapolate time trends. Interestingly, sale year has zero permutation importance in both models. Since every testing year falls beyond 2020, the historical tree splits cannot distinguish these future years through the sale-year variable.
+
+The data also have limitations. OPA property characteristics reflect a current database rather than historical snapshots, creating a risk of look-ahead bias. Furthermore, the available transaction records do not allow me to identify every non-market transfer.
+
+Overall, I would choose Gradient Boosting because it achieves the best predictive performance in both cross-validation and independent testing. Nevertheless, its prediction errors remain substantial. This project demonstrates that machine learning can learn price differences across individual houses, but predicting changes in the overall housing market remains a much more difficult task.
+
+---
+
+### Data Sources
+
+- City of Philadelphia, Department of Records. [Real Estate Transfers](https://opendataphilly.org/datasets/real-estate-transfers/).
+- City of Philadelphia, Office of Property Assessment. [Philadelphia Properties and Assessment History](https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history/).
+- City of Philadelphia, Commerce Department. [Business Improvement Districts](https://opendataphilly.org/datasets/business-improvement-districts/).
+
+All datasets were accessed on December 7, 2026.

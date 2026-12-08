@@ -51,7 +51,7 @@ The `blog/posts/postX/` folders hold the corresponding Quarto article (`.qmd`) a
 | 07 | **More Population, More Prosperity?** — state population and real GDP growth | [BlogPost07.qmd](blog/posts/post7/BlogPost07.qmd) | [Blog 07 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog07) |
 | 08 | **How Much Can We Trust a Sample?** - A Simulation Guide to Confidence Intervals and p-Values | [BlogPost08.qmd](blog/posts/post8/BlogPost08.qmd) | [Blog 08 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog08.git) |
 | 09 | **More Trees, Better Investments?** - Prediction accuracy and investment performance with XGBoost |  [BlogPost09.qmd](blog/posts/post9/BlogPost09.qmd)  | [Blog 09 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog09.git)  |
-| 10 | **To be announced** | Not yet available | Repository link to be added |
+| 10 | **Predicting House Prices by Machine Learning** - Predicting House Prices in Philadelphia's University City Using Machine Learning | [BlogPost10.qmd](blog/posts/post10/BlogPost10.qmd) | [Blog 10 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog10.git) |
 | 11 | **To be announced** | Not yet available | Repository link to be added |
 
 ## How to Reproduce a Blog's Analysis
