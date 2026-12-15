@@ -52,7 +52,7 @@ The `blog/posts/postX/` folders hold the corresponding Quarto article (`.qmd`) a
 | 08 | **How Much Can We Trust a Sample?** - A Simulation Guide to Confidence Intervals and p-Values | [BlogPost08.qmd](blog/posts/post8/BlogPost08.qmd) | [Blog 08 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog08.git) |
 | 09 | **More Trees, Better Investments?** - Prediction accuracy and investment performance with XGBoost |  [BlogPost09.qmd](blog/posts/post9/BlogPost09.qmd)  | [Blog 09 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog09.git)  |
 | 10 | **Predicting House Prices by Machine Learning** - Predicting House Prices in Philadelphia's University City Using Machine Learning | [BlogPost10.qmd](blog/posts/post10/BlogPost10.qmd) | [Blog 10 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog10.git) |
-| 11 | **Higher Interest Rates and Reduce Inflation** - How Long Does It Take for Higher Interest Rates to Reduce Inflation? | [BlogPost11.qmd](blog/posts/post11/BlogPost11.qmd) | [Blog 11 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog11.git |
+| 11 | **Higher Interest Rates and Reduce Inflation** - How Long Does It Take for Higher Interest Rates to Reduce Inflation? | [BlogPost11.qmd](blog/posts/post11/BlogPost11.qmd) | [Blog 11 research repository](https://github.com/RodgersYe/RodgersYe_6400_Blog11.git) |
 
 ## How to Reproduce a Blog's Analysis
 
