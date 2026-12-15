@@ -1,0 +1,67 @@
+---
+title: "Post 11: Higher Interest Rates and Reduce Inflation"
+date: 2026-December-14
+image: "BlogPost11Cover.png"
+categories: 
+  - Monetary Policy
+  - Bayesian Econometrics
+  - Time Series Analysis
+---
+
+# How Long Does It Take for Higher Interest Rates to Reduce Inflation? Evidence from the Great Moderation
+
+When inflation rises, the Federal Reserve often raises interest rates to slow spending and reduce price pressures. But how long does it take for inflation to fall after an unexpected rate increase? I use a Bayesian structural vector autoregression (SVAR) to study the effects of a 25-basis-point monetary policy shock on U.S. industrial production growth, inflation, and interest rates over 36 months. The results reveal a surprising distinction between statistical convergence and economic identification.
+
+## Data and model choice
+
+I obtain monthly data through the FRED API: the seasonally adjusted industrial production index ([INDPRO](https://fred.stlouisfed.org/series/INDPRO)), consumer price index ([CPIAUCSL](https://fred.stlouisfed.org/series/CPIAUCSL)), and effective federal funds rate ([FEDFUNDS](https://fred.stlouisfed.org/series/FEDFUNDS)). Industrial production growth and inflation are calculated as 100 times monthly log differences, while the interest rate remains in levels. The data were retrieved on December 14, 2026.
+
+The baseline sample contains 276 complete months (January 1985–December 2007), covering most of the Great Moderation, a period of relatively low volatility (Bernanke, 2013). Ending in 2007 avoids the later near-zero-rate environment, when the policy rate became a less complete measure of monetary policy, but does not guarantee structural stability. Although I initially planned 12 lags, all four information criteria (AIC, BIC, HQIC, and FPE) favored two lags before Bayesian estimation. I therefore use VAR(2) as the baseline.
+
+## From a VAR to a Bayesian SVAR
+
+A VAR explains each variable using past values of all three variables. However, its reduced-form residuals may mix monetary policy, demand, and supply shocks. An interest rate surprise is therefore not necessarily an exogenous policy shock.
+
+I use recursive Cholesky identification, ordering industrial production growth first, inflation second, and the interest rate last. This assumes that the central bank can react to current output and inflation, but those variables cannot respond to a monetary policy shock within the same month. I normalize each posterior shock to raise the interest rate by 0.25 percentage points on impact.
+
+Bayesian estimation combines prior beliefs with a Gaussian likelihood (how well the parameters explain the data) to obtain a posterior distribution. Using the R package BVAR (Kuschnig and Vashold, 2021), I apply a hierarchical Minnesota prior that shrinks lag coefficients toward zero, except for the interest rate's own first lag, which is centered at one. The overall shrinkage parameter is learned from the data. Markov chain Monte Carlo (MCMC) approximates the joint posterior through repeated, dependent draws. I run four chains per model, each with 10,000 iterations, discarding the first 2,000.
+
+## What do the posterior responses show?
+
+Across the three specifications, all 192 monitored quantities meet the numerical convergence criteria. The maximum rank-normalized R-hat is 1.0011, and the minimum bulk and tail effective sample sizes are 4,718 and 5,422, respectively (Vehtari et al., 2021). R-hat compares chains; ESS measures independent-equivalent information. Figure 1 shows overlapping traces without obvious persistent separation. In the baseline model, 96.78% of posterior draws are dynamically stable.
+
+![](02_mcmc_diagnostics.png){width="95%"}
+
+Using all 32,000 baseline posterior draws, I calculate impulse responses with 68% and 95% pointwise credible intervals, describing posterior uncertainty at each month. Output growth initially rises but turns negative in the median by month six, although its 95% interval still includes zero. The interest rate response remains positive throughout the horizon. Surprisingly, monthly inflation rises by about 0.031 percentage points at month one, with a 95% credible interval of [0.004, 0.058]. Its median and 95% interval stay above zero through month 36.
+
+![](03_posterior_irf.png){width="95%"}
+
+I define a credible decline as three consecutive months with 95% interval upper bounds below zero. This is a pointwise rule, not a joint probability statement. No such decline occurs. Only 4.25% of baseline draws show a negative inflation response in at least one of months 1–36.
+
+![](04_inflation_transmission_lag.png){width="95%"}
+
+## Why might inflation rise?
+
+This pattern resembles the price puzzle (Sims, 1992). The central bank may raise rates in anticipation of inflationary pressures not captured by the VAR (Bishop and Tulip, 2017). My three-variable model may therefore mistake a response to expected inflation for an exogenous policy shock.
+
+Neither a 12-lag model nor a shorter 1985–2006 sample identifies a credible decline. However, the probability of any negative response rises to 59.27% with 12 lags, compared with 5.69% in the shorter sample. Restricting the analysis to stable draws does not change the main finding. These results indicate lag sensitivity and possible identification problems, not that rate increases generally cause inflation.
+
+![](05_robustness_irf.png){width="95%"}
+
+## Takeaway
+
+Within this historical sample and model, I cannot identify a credible disinflation lag within 36 months. The main lesson is that successful MCMC convergence does not establish valid causal identification. Better measures of the information available to policymakers could help distinguish policy shocks from responses to expected inflation.
+
+## Data and replication
+
+Data: [FRED](https://fred.stlouisfed.org/); INDPRO and FEDFUNDS originate from the Federal Reserve Board, CPIAUCSL from the Bureau of Labor Statistics. Replication uses the saved data snapshot and six R scripts in `RodgersYe_6400_Blog11`.
+
+[GitHub repository](https://github.com/RodgersYe/RodgersYe_6400_Blog11.git)
+
+## References
+
+- Bernanke, B. S. (2013). A century of US central banking: Goals, frameworks, accountability. *Journal of Economic Perspectives*, 27(4), 3–16. https://doi.org/10.1257/jep.27.4.3
+- Bishop, J., & Tulip, P. (2017). *Anticipatory monetary policy and the ‘price puzzle’*. Reserve Bank of Australia, Research Discussion Paper 2017-02. https://www.rba.gov.au/publications/rdp/2017/2017-02/
+- Kuschnig, N., & Vashold, L. (2021). BVAR: Bayesian vector autoregressions with hierarchical prior selection in R. *Journal of Statistical Software*, 100(14), 1–27. https://doi.org/10.18637/jss.v100.i14
+- Sims, C. A. (1992). Interpreting the macroeconomic time series facts: The effects of monetary policy. *European Economic Review*, 36(5), 975–1000. https://doi.org/10.1016/0014-2921(92)90041-T
+- Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner, P.-C. (2021). Rank-normalization, folding, and localization: An improved R-hat for assessing convergence of MCMC. *Bayesian Analysis*, 16(2), 667–718. https://doi.org/10.1214/20-BA1221
